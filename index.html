@@ -116,6 +116,8 @@ textarea{resize:vertical;min-height:110px}
 .lmchip.lmgood{background:color-mix(in srgb,var(--teal) 12%,transparent);border-color:color-mix(in srgb,var(--teal) 35%,transparent)}
 .lmsum .btn{min-height:34px;padding:5px 12px;font-size:13px}
 @media(max-width:600px){.b2{padding:14px 8px}.b2 .dlg p.dl{padding:12px 4px 8px 12px}}
+.chitem{border-top:1.5px solid var(--line);padding-top:10px;margin-top:10px}.chcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.chcols p{margin:2px 0;font-size:15px}.chold p{color:var(--mute);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--mute) 60%,transparent)}.chnew p{font-weight:500}
+@media(max-width:600px){.chcols{grid-template-columns:minmax(0,1fr)}}
 .fixb{border:0;background:none;color:var(--mute);font-size:20px;line-height:1;min-width:40px;min-height:40px;margin-top:-8px;cursor:pointer;border-radius:10px}.fixb:hover{color:var(--red)}.fixb:focus-visible{outline:2px solid var(--red)}
 .fixrow{display:grid;gap:8px;margin:-4px 0 14px 2.2em}.fixopt{text-align:left;font:inherit;font-size:16px;color:inherit;background:transparent;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;min-height:44px}.fixopt:hover,.fixopt:focus-visible{border-color:var(--red);outline:none}
 .dis{border:0;background:none;font-size:18px;line-height:1;min-width:40px;min-height:40px;margin-top:-8px;cursor:pointer;border-radius:10px;filter:grayscale(1);opacity:.45}.dis[aria-pressed=true]{filter:none;opacity:1}.dis:focus-visible{outline:2px solid var(--red)}
@@ -1864,6 +1866,28 @@ document.addEventListener("click",e=>{const f=e.target.closest("[data-lmfix]");i
 const r=e.target.closest("[data-lmrate]");if(r){lmRate(r);return}
 const jx=e.target.closest("[data-lmjump]");if(jx){const box=jx.closest(".b2");const bt=box&&box.querySelector(`.dlg [data-fix="${jx.dataset.lmjump}"]`);if(bt){bt.closest("p").scrollIntoView({block:"center",behavior:"smooth"});bt.click()}}});
 document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches&&e.target.matches("[data-lmfix],[data-lmjump]")){e.preventDefault();e.target.click()}});
+function chTime(t){try{return new Date(t).toLocaleString([], {day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})}catch(e){return ""}}
+function chList(item){const sc=item.s,E=Array.isArray(sc.edits)?sc.edits:[];if(!E.length)return `<p class="row">No changes yet.</p>`;
+const lineHTML=x=>`<b>${esc(x.s)}:</b> ${esc(x.l)}`;
+return E.map((e,i)=>({e,i})).reverse().map(({e,i})=>{
+if(e.ending){const cur=sc.scene.slice(e.from-1);const same=JSON.stringify(cur.map(x=>[x.s,x.l]))===JSON.stringify((e.new||[]).map(x=>[x.s,x.l]));
+return `<div class="chitem"><p class="row"><b>${e.restore?"Ending restored":"New ending"}</b> · lines ${e.from}–${e.from-1+(e.new||[]).length} · ${chTime(e.t)}</p>
+<div class="chcols"><div class="chold"><span class="row">Before</span>${(e.old||[]).map(x=>`<p>${lineHTML(x)}</p>`).join("")}</div><div class="chnew"><span class="row">After</span>${(e.new||[]).map(x=>`<p>${lineHTML(x)}</p>`).join("")}</div></div>
+${same?"":`<p class="row">The ending has changed again since.</p>`}<div class="acts"><button type="button" class="btn ghost" data-chrest="${i}">Restore the “Before” ending</button></div></div>`}
+const n=+e.n,cur=sc.scene[n-1];const same=cur&&cur.l===e.new;const later=E.slice(i+1).some(x=>x.ending&&x.from<=n);const gone=!cur||(later&&!same);
+return `<div class="chitem"><p class="row"><b>${e.restore?"Line restored":"Line "+n+" fixed"}</b>${e.restore?` · line ${n}`:""} · ${chTime(e.t)}</p>
+<div class="chcols"><div class="chold"><span class="row">Before</span><p>${esc(e.old)}</p></div><div class="chnew"><span class="row">After</span><p>${esc(e.new)}</p></div></div>
+${gone?`<p class="row">Line ${n} was replaced by a later ending, so this can't be restored now. Restore the earlier ending first.</p>`:`${same?"":`<p class="row">Line ${n} has changed again since.</p>`}<div class="acts"><button type="button" class="btn ghost" data-chrest="${i}">Restore “Before”</button></div>`}</div>`}).join("")}
+function chRestore(item,i){const sc=item.s,e=(sc.edits||[])[i];if(!e)return;const now=Date.now();
+if(e.ending){const k=e.from-1;const cur=sc.scene.slice(k);sc.scene=sc.scene.slice(0,k).concat((e.old||[]).map(x=>({s:x.s,l:x.l})));if(Array.isArray(sc.laughs)){sc.laughs=sc.laughs.slice(0,k).concat((e.old||[]).map(()=>null));lmNorm(sc)}
+sc.edits.push({ending:true,from:e.from,old:cur,new:(e.old||[]).map(x=>({s:x.s,l:x.l})),t:now,restore:true})}
+else{const n=+e.n,cur=sc.scene[n-1];if(!cur)return;const was=cur.l;cur.l=e.old;if(lmOk(sc))sc.laughs[n-1]=null;sc.edits.push({n,old:was,new:e.old,t:now,restore:true})}
+saveHist();renderScene(item);drawHist();const st=$("#status");if(st)st.textContent=e.ending?"The “Before” ending is back. It's recorded in Changes, so you can switch again.":`Line ${e.n} is back to the “Before” version. It's recorded in Changes, so you can switch again.`;
+const b=document.querySelector("[data-changes]");if(b)b.click()}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-changes]");if(b){e.preventDefault();const item=window._rs;if(!item)return;let box=document.getElementById("chBox");
+if(box){box.remove();b.setAttribute("aria-expanded","false");return}box=document.createElement("div");box.id="chBox";box.className="box";const bar=b.closest(".endbar");bar.parentNode.insertBefore(box,bar);
+box.innerHTML=`<h3>🕘 Changes to this scene</h3><p class="row">Newest first. Restoring is recorded too, so you can always switch back.</p>${chList(item)}`;b.setAttribute("aria-expanded","true");box.scrollIntoView({block:"nearest"});return}
+const r=e.target.closest("[data-chrest]");if(r){const item=window._rs;if(item)chRestore(item,+r.dataset.chrest)}});
 function renderScene(item){
 setTimeout(()=>{try{const sl=(item.s&&item.s.scan&&item.s.scan.shortlist)||[];if(!item._telTried&&sample&&sl.some(x=>x.how&&String(x.how).trim()&&!isTelHow(x.how))){item._telTried=1;const b=document.querySelector("[data-howall]");if(b)b.click()}}catch(e){}},50);
 window._rs=item;lmNorm(item.s);const {s:sc,a}=item;
@@ -1898,7 +1922,7 @@ const E=a.E||[];h+=sec("E","Originality analysis",(Array.isArray(E)?E:Object.val
 const P=a.F||{};const bar=(l,v)=>`<div class="fr"><span>${l}</span><b>${esc(v)}%</b></div><div class="bar"><i style="width:${Math.max(0,Math.min(100,+v||0))}%"></i></div>`;
 h+=sec("F","Formula usage and similarity",bar("Previously collected techniques used",P.collected)+bar("Newly developed techniques",P.newTech)+bar("Similarity in dialogue structure",P.structure)+bar("Original dialogue content",P.original)+((sc.newTech||[]).length?`<p class="para"><b>Newly developed techniques in this scene:</b></p><ul>${sc.newTech.map(t=>`<li><b>${esc(t.name)}</b> — ${esc(t.how)}</li>`).join("")}</ul>`:"")+(sc.mix?`<p class="row">Target mix: ${sc.mix}% library · ${100-sc.mix}% new.</p>`:"")+`<p class="para">${esc(P.notes)}</p><p class="row">Creative estimates for learning only. Not a legal copyright assessment.</p>`);
 }
-h+=`<div class="acts endbar"><button class="btn" data-cp="dlg">Copy scene</button>${(sc.scene||[]).length>=4?`<button class="btn ghost" data-endings="1">🎬 3 other endings</button>`:""}${lmOk(sc)?"":`<button class="btn ghost" data-lmrate="1">📊 Laugh map</button>`}<button class="btn ghost" data-addc="1">Add to scene combo</button><button class="btn ghost" data-addprev="1">Add to previous scenes</button><span class="row" data-addmsg></span></div></article>`;$("#out").innerHTML=h;
+h+=`<div class="acts endbar"><button class="btn" data-cp="dlg">Copy scene</button>${(sc.scene||[]).length>=4?`<button class="btn ghost" data-endings="1">🎬 3 other endings</button>`:""}${lmOk(sc)?"":`<button class="btn ghost" data-lmrate="1">📊 Laugh map</button>`}${(sc.edits||[]).length?`<button class="btn ghost" data-changes="1" aria-expanded="false">🕘 Changes (${sc.edits.length})</button>`:""}<button class="btn ghost" data-addc="1">Add to scene combo</button><button class="btn ghost" data-addprev="1">Add to previous scenes</button><span class="row" data-addmsg></span></div></article>`;$("#out").innerHTML=h;
 const ra=$("#reAna");if(ra)ra.addEventListener("click",()=>runAnalysis(item));
 const ua=$("#upAna");if(ua)ua.addEventListener("click",()=>{if(!sample){ua.textContent="Not available in this view";return}item.a=null;runAnalysis(item)});
 }
