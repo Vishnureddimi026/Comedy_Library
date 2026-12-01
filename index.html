@@ -1556,7 +1556,7 @@ window.CFL_CRAFT=`COMEDY CRAFT (the user's standing upgrade — quality over qua
 8. NO FILLER: no forced jokes, no repeated dialogues or mechanisms. Delete test: if a line can be removed without losing a laugh or a story step, remove it.
 9. STRONG OPENING: the first 2 lines hook the viewer with a joke or a problem straight away.
 10. LENGTH: follow the chosen Length setting (within about 2 lines); never pad lines to reach it; in short scenes keep every twist and punch tight.
-11. CLEAN COMEDY: no sexual jokes, no humiliating ragging, no suicide or self-harm framing, no jokes that attack caste, religion or women.
+11. CLEAN COMEDY: no sexual jokes and nothing about suicide or self-harm; no jokes that attack caste, religion or women. Ragging comedy, including humiliating ragging, is allowed.
 12. PASS MARK: score the scene on rules 1–11; any rule under 8 means rewrite the weak lines before showing it.
 ALSO: never copy or lightly reword gold lines or lines from old scenes, and never replay an old scene's sequence of beats. Use at most two gold techniques, in new wording and new situation details.`;
 function scenePrompt(r){
@@ -2074,7 +2074,7 @@ ${JSON.stringify({title:sc.title,box1:sc.box1,scene:sc.scene,twists:sc.twists,tr
 ${window.CFL_CRAFT}
 
 ${starBlock()}${copyBlock(sc)}HOW TO POLISH:
-- First score the draft 1–10 on each check: opening (hook in the first 2 lines), flow (each line reacts to the last), voices (2+ signature words each, no shared catchphrases), counters (nobody wins twice in a row), punches (a laugh every 2 lines, 3+ clip-worthy lines, punch word last), twists (at least three, each planted earlier, one flips who is on top), pacing (short punch lines, follows the Length setting, no padding), no filler (delete test), ending (biggest laugh, callback to the opening), originality, dialect (one region used consistently; each character keeps his own slang), spelling (correct Telugu, no garbled or misspelt words). Also check clean comedy (no sexual jokes, humiliating ragging or suicide framing) and fix any slip. Every check under 8 must be fixed. Every line listed as too close to gold lines or old scenes must be rewritten completely.
+- First score the draft 1–10 on each check: opening (hook in the first 2 lines), flow (each line reacts to the last), voices (2+ signature words each, no shared catchphrases), counters (nobody wins twice in a row), punches (a laugh every 2 lines, 3+ clip-worthy lines, punch word last), twists (at least three, each planted earlier, one flips who is on top), pacing (short punch lines, follows the Length setting, no padding), no filler (delete test), ending (biggest laugh, callback to the opening), originality, dialect (one region used consistently; each character keeps his own slang), spelling (correct Telugu, no garbled or misspelt words). Also check clean comedy (no sexual jokes, nothing about suicide or self-harm; ragging comedy is allowed) and fix any slip. Every check under 8 must be fixed. Every line listed as too close to gold lines or old scenes must be rewritten completely.
 - Rewrite every line that is ordinary, predictable, disconnected from the line before, explains a joke, repeats a mechanism or sounds like another character. Strengthen setups so the punches hit harder. Make the final line the biggest laugh.
 - Keep the story idea, the cast, the speaker names, the language and dialect, and about the same number of lines (${sc.scene.length}, ±2).
 - Keep the formula techniques where they still work; you may swap one for a better fit.
