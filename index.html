@@ -77,12 +77,16 @@ textarea{resize:vertical;min-height:110px}
 .box.b1{background:var(--tur);color:#1d1a14;border:0}
 .lbl{font-size:13px;font-weight:600;color:var(--red);margin-bottom:6px}
 .b1 .lbl{color:#7a0d1d}.b1 p{margin:0;font-size:17px}
-.dlg p{margin:0 0 10px;display:grid;grid-template-columns:2.2em minmax(0,1fr) auto auto;gap:6px;font-size:17px}
+.dlg p{margin:0 0 10px;display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:6px;font-size:17px}
 #bkBox.due{border-color:var(--red)}#bkBox summary .btn{vertical-align:middle}
 #xsBox textarea,#xsBox input[type=text]{width:100%;font:inherit;font-size:16px;padding:10px;border:1.5px solid var(--line);border-radius:10px;background:transparent;color:inherit;margin:4px 0 10px}
 .xsf{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;margin:0 0 12px}.xsf input{width:22px;height:22px;margin-top:3px}
 .xsrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start}.xsrow .acts{margin:0}
 .rel{border:1.5px solid var(--line);background:none;color:inherit;font:inherit;font-size:14px;border-radius:999px;padding:6px 12px;margin:3px 4px 0 0;min-height:36px;cursor:pointer;text-align:left}.rel:hover{border-color:var(--red)}.rel:focus-visible{outline:2px solid var(--red)}
+.lnact{display:flex;gap:2px;align-items:flex-start}
+@media(max-width:600px){.dlg p{grid-template-columns:2.2em minmax(0,1fr)}.dlg p .lnact{grid-column:2;justify-content:flex-end;margin-top:-6px}.dlg p .lnact button{margin-top:0;min-height:36px}}
+.fixb{border:0;background:none;color:var(--mute);font-size:20px;line-height:1;min-width:40px;min-height:40px;margin-top:-8px;cursor:pointer;border-radius:10px}.fixb:hover{color:var(--red)}.fixb:focus-visible{outline:2px solid var(--red)}
+.fixrow{display:grid;gap:8px;margin:-4px 0 14px 2.2em}.fixopt{text-align:left;font:inherit;font-size:16px;color:inherit;background:transparent;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;min-height:44px}.fixopt:hover,.fixopt:focus-visible{border-color:var(--red);outline:none}
 .dis{border:0;background:none;font-size:18px;line-height:1;min-width:40px;min-height:40px;margin-top:-8px;cursor:pointer;border-radius:10px;filter:grayscale(1);opacity:.45}.dis[aria-pressed=true]{filter:none;opacity:1}.dis:focus-visible{outline:2px solid var(--red)}
 .disrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:-4px 0 12px 2.2em}.disrow .chip{min-height:36px}
 .star{border:0;background:none;font-size:22px;line-height:1;min-width:40px;min-height:40px;margin-top:-8px;cursor:pointer;color:var(--mute);border-radius:10px}.star[aria-pressed=true]{color:#d99a00}.star:focus-visible{outline:2px solid var(--red)}
@@ -1704,7 +1708,7 @@ const hw=isU?howBox(x,f,ln,sc):"";
 return `<div class="beat"><div class="bt"><b>${esc(x.id||"")}${f?" · "+esc(f[1]):""}</b></div><div class="tags">${f?`<span class="tg">Batch ${esc(String(f[9]).replace(/^B/,""))}</span>`:""}${x.who?`<span class="tg">Character: ${esc(x.who)}</span>`:""}<span class="tg ${isU?"u":"nu"}">${isU?"✓ Used in this scene"+(ln.length?" · line "+ln.join(", "):""):"Not used"}</span></div>${x.why?`<p class="row why"><b>Why it fits:</b> ${esc(x.why)}</p>`:""}${old}${smp}${nw}${hw}</div>`};
 const u=sl.filter(x=>(x.lines||[]).some(n=>+n>0)||usedIds.includes(x.id)),r=sl.filter(x=>!u.includes(x));
 return `<details class="box"><summary>Library scan · ${esc(String(sc.scan.checked||F.length))} of ${sc.scanTotal||F.length} formulas checked${sc.skip12?" (Batch 1–2 off)":""} · ${sl.length} shortlisted · ${u.length} used — tap to see old vs new lines</summary><div>${u.length?`<h3>Used in this scene: old line → new line</h3>${u.map(item).join("")}`:""}${r.length?`<h3>Shortlisted but not used</h3>${r.map(item).join("")}`:""}</div></details><div class="pdfbar"><button class="btn" type="button" data-scenepdf="1">Download this scene · Old → New PDF</button><p class="row pdfmsg" role="status"></p></div>`}
-function dlg(sc){const cb=!!sc.combo;return sc.scene.map((x,i)=>`<p><span>${i+1}</span><span style="text-align:left;color:inherit;font-size:inherit;padding:0"><b>${esc(x.s)}:</b> ${esc(x.l)}${cb&&x.f!==undefined?` <span class="ftag${+x.f?"":" fnew"}">${+x.f?"Scene "+(+x.f):"new link"}</span>`:""}</span><button type="button" class="star" data-star="${i}" data-sp="${esc(x.s)}" data-ln="${esc(x.l)}" aria-pressed="${isStar(x.l)}" aria-label="Star line ${i+1}" title="${isStar(x.l)?"Starred — tap to remove":"Star this line"}">${isStar(x.l)?"★":"☆"}</button><button type="button" class="dis" data-dis="${i}" data-sp="${esc(x.s)}" data-ln="${esc(x.l)}" aria-pressed="${!!disOf(x.l)}" aria-label="Dislike line ${i+1}" title="${disOf(x.l)?"Disliked — tap to undo":"Dislike this line"}">👎</button></p>`).join("")}
+function dlg(sc){const cb=!!sc.combo;return sc.scene.map((x,i)=>`<p><span>${i+1}</span><span style="text-align:left;color:inherit;font-size:inherit;padding:0"><b>${esc(x.s)}:</b> ${esc(x.l)}${cb&&x.f!==undefined?` <span class="ftag${+x.f?"":" fnew"}">${+x.f?"Scene "+(+x.f):"new link"}</span>`:""}</span><span class="lnact"><button type="button" class="star" data-star="${i}" data-sp="${esc(x.s)}" data-ln="${esc(x.l)}" aria-pressed="${isStar(x.l)}" aria-label="Star line ${i+1}" title="${isStar(x.l)?"Starred — tap to remove":"Star this line"}">${isStar(x.l)?"★":"☆"}</button><button type="button" class="dis" data-dis="${i}" data-sp="${esc(x.s)}" data-ln="${esc(x.l)}" aria-pressed="${!!disOf(x.l)}" aria-label="Dislike line ${i+1}" title="${disOf(x.l)?"Disliked — tap to undo":"Dislike this line"}">👎</button><button type="button" class="fixb" data-fix="${i}" aria-label="Fix line ${i+1}" title="Write 3 better versions of this line">✎</button></span></p>`).join("")}
 function contBox(item){const c=item.s&&item.s.continuity;if(!c&&!(item.r&&item.r.prev))return "";const C=c||{};
 return `<details class="box" open><summary><b>Story continuity</b> · continues your previous scenes</summary><div>${C.storySoFar?`<p><b>Story so far:</b> ${esc(C.storySoFar)}</p>`:""}${C.pickUp?`<p><b>Picks up from:</b> ${esc(C.pickUp)}</p>`:""}${(C.callbacks||[]).length?`<p><b>Callbacks:</b></p><ul>${C.callbacks.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}${C.characters?`<p><b>Characters kept consistent:</b> ${esc(C.characters)}</p>`:""}${C.nextHook?`<p><b>Sets up next:</b> ${esc(C.nextHook)}</p>`:""}</div></details>`}
 function transformBox(item){const T=item.s&&item.s.transform,R=item.r&&item.r.transform;if(!T)return "";const j=a=>(a||[]).join(", ");
@@ -1715,6 +1719,51 @@ return `<details class="box tbox" open><summary><b>Old-to-New transformation</b>
 <p class="row">The full 9-section explanation is in the PDF.</p></div></details>`}
 function comboBox(sc){const c=sc.combo;if(!c)return "";const p=c.picked||[];
 return `<details class="box" open><summary><b>Scene combo report</b> · ${p.length} best elements taken from your scenes</summary><div>${p.map(x=>`<div class="cpick"><div class="src">From scene ${esc(String(x.from||"?"))}${(x.lines||[]).filter(n=>+n>0).length?" → used in line "+x.lines.filter(n=>+n>0).join(", "):""}</div><div>${esc(x.element||"")}</div><div class="row">${esc(x.why||"")}</div></div>`).join("")}${c.left?`<p><b>Left out:</b> ${esc(c.left)}</p>`:""}${c.improved?`<p><b>Why this order works:</b> ${esc(c.improved)}</p>`:""}</div></details>`}
+let fixing=false;
+function fixPrompt(item,n){const sc=item.s,x=sc.scene[n];
+return `You are fixing ONE line of a Telugu comedy scene for the user's YouTube channel. Keep everything else in the scene exactly as it is.
+
+SCENE: ${sc.title||""}
+SITUATION: ${sc.box1||item.idea||""}
+${item.r&&item.r.cast?`CAST:\n${item.r.cast}\n`:""}
+THE SCENE (numbered):
+${sc.scene.map((y,i)=>`L${i+1}${i===n?" ← FIX THIS LINE":""}. ${y.s}: ${y.l}`).join("\n")}
+
+${window.CFL_CRAFT}
+
+${starBlock()}${disBlock()}TASK: write 3 better versions of L${n+1} only, spoken by ${x.s} in his own voice, slang and dialect (the same region as in the rest of the scene). Each version must:
+- fit naturally after L${n} and lead into L${n+2} (keep any detail a later line calls back to);
+- be clearly funnier than the current line, short (about 15 words or fewer), with the punch word last;
+- never copy or lightly reword gold lines or lines from old scenes;
+- follow the user's clean-comedy rule.
+Make the 3 versions use 3 DIFFERENT comedy mechanisms (for example a literal reading, a counter that flips who is winning, an exaggeration, a callback).
+
+Return ONLY valid JSON, no fences:
+{"options":[{"l":"the new line in Telugu","why":"what makes it funnier, a few English words"}]}`}
+function closeFix(){document.querySelectorAll(".fixrow").forEach(x=>x.remove())}
+async function openFix(btn){const item=window._rs;const n=+btn.dataset.fix;if(!item||!item.s||!item.s.scene||!item.s.scene[n])return;
+const p=btn.closest("p");const open=p&&p.nextElementSibling&&p.nextElementSibling.classList.contains("fixrow");closeFix();if(open||!p)return;
+const row=document.createElement("div");row.className="fixrow";row.setAttribute("role","group");row.setAttribute("aria-label",`Better versions of line ${n+1}`);p.after(row);
+if(!sample){row.innerHTML=`<span class="row">Fixing lines needs Claude, which isn't available in this view.</span>`;return}
+if(fixing||busy){row.innerHTML=`<span class="row">Wait for the current scene or fix to finish, then try again.</span>`;return}
+fixing=true;row.innerHTML=`<span class="row" data-fixst>Writing 3 better versions of line ${n+1}…</span>`;
+try{const res=await ask(fixPrompt(item,n),{cache:false,onText:({text})=>{const st=row.querySelector("[data-fixst]");if(st)st.textContent=`Writing 3 better versions of line ${n+1}… ${text.length} characters`}});
+const j=parse(res.text);const opts=(Array.isArray(j.options)?j.options:[]).map(o=>({l:String(o&&o.l||"").trim(),why:String(o&&o.why||"").trim()})).filter(o=>o.l).slice(0,3);
+if(!opts.length)throw new Error("no versions came back");
+let cc=[];try{cc=copyCheck(opts.map(o=>({s:item.s.scene[n].s,l:o.l})))}catch(e){}
+row.innerHTML=`<span class="row">Tap a version to use it:</span>${opts.map((o,i)=>{const c=cc.find(z=>z.n===i+1);return `<button type="button" class="fixopt" data-fixuse="${i}"><b>${esc(item.s.scene[n].s)}:</b> ${esc(o.l)}<br><span class="row">${esc(o.why)}${c?` · ⚠ ${c.pct}% the same as ${esc(c.w)}`:""}</span></button>`}).join("")}<button type="button" class="btn ghost" data-fixcancel>Keep the original</button>`;
+row._opts=opts;row._n=n;row._item=item}
+catch(e){row.innerHTML=`<span class="row">${e&&e.code==="cancelled"?"Stopped.":"Couldn't fix this line: "+esc(e&&e.message?e.message:"unknown error")+". Tap ✎ to try again."}</span>`}
+finally{fixing=false}}
+function useFix(row,i){const item=row._item,n=row._n,o=row._opts&&row._opts[i];if(!item||!o||!item.s.scene[n])return;
+const old=item.s.scene[n].l;item.s.scene[n].l=o.l;(item.s.edits=item.s.edits||[]).push({n:n+1,old,new:o.l,t:Date.now()});
+saveHist();renderScene(item);drawHist();
+const st=$("#status");if(st){st.innerHTML=`Line ${n+1} replaced. <button type="button" class="btn ghost" data-fixundo="${n}">Undo</button>`}
+window._fixUndo={item,n,old}}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-fix]");if(b){e.preventDefault();openFix(b);return}
+const u=e.target.closest("[data-fixuse]");if(u){useFix(u.closest(".fixrow"),+u.dataset.fixuse);return}
+if(e.target.closest("[data-fixcancel]")){closeFix();return}
+const z=e.target.closest("[data-fixundo]");if(z){const U=window._fixUndo;if(U&&U.item.s.scene[U.n]){U.item.s.scene[U.n].l=U.old;if(U.item.s.edits)U.item.s.edits.pop();saveHist();renderScene(U.item);drawHist();const st=$("#status");if(st)st.textContent=`Line ${U.n+1} is back to the original.`;window._fixUndo=null}}});
 function renderScene(item){
 setTimeout(()=>{try{const sl=(item.s&&item.s.scan&&item.s.scan.shortlist)||[];if(!item._telTried&&sample&&sl.some(x=>x.how&&String(x.how).trim()&&!isTelHow(x.how))){item._telTried=1;const b=document.querySelector("[data-howall]");if(b)b.click()}}catch(e){}},50);
 window._rs=item;const {s:sc,a}=item;
