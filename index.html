@@ -1545,16 +1545,20 @@ window.CFL_CRAFT=`COMEDY CRAFT (the user's standing upgrade — quality over qua
 6. EVERY LINE HAS A PURPOSE: no explanations, no characters explaining their own jokes, no predictable question-and-answer ping-pong; balance short punches with longer comedy-building lines; every line must sound right when spoken aloud.
 7. LIBRARY USE: borrow the MECHANISM of a formula (why it works), never its lines; combine techniques from different references where they fit naturally; invent new techniques and fresh punchlines; never reuse the same formula twice in a scene and never force formulas in; the scene must feel original, not a rewrite of an old one.
 8. QUALITY CHECK — before answering, privately draft the scene, then judge it: Does the opening create interest at once? Does every line connect to the one before? Are voices distinct? Are the counters clever? Are the punches genuinely funny? Are the twists surprising AND logical? Is the pacing right? Any boring or unnecessary line? Does the ending pay off? Is it original? Rewrite every weak part and show only the improved version — never the first average draft.
-9. THE USER'S STANDING EXPECTATIONS (every new scene, no exceptions; a scene that misses any of these is not finished):
-- Strong, natural dialogue flow with smooth transitions: every line is triggered by the one before.
-- Powerful, continuous comedy: no flat stretch longer than two lines.
-- Clever counters and unexpected punchlines, including at least one counter-of-a-counter.
-- At least THREE twists that grow from details planted earlier (for example a funny misunderstanding, a counter that flips who is winning, and a late surprise reversal), plus funny reactions to them. A scene with fewer than three twists is not finished.
-- Character-specific slang and dialogue style; ONE region's dialect used consistently, in correctly spelled Telugu (no garbled or misspelt words).
-- Proper comedy timing: setup, build, punch word last; a short reaction after big punches.
-- A fresh, creative situation with memorable new punchlines; the ending is the biggest laugh and calls back to something planted earlier.
-- No forced jokes, no repeated dialogues or mechanisms, no unnecessary lines.
-- Never copy or lightly reword gold lines or lines from old scenes, and never replay an old scene's sequence of beats. Use at most two gold techniques, in new wording and new situation details.`;
+9. THE USER'S 12 STANDING RULES (every new scene, no exceptions; each is scored 1–10 and a scene is finished only when every rule scores 8 or more):
+1. FLOW: every line answers or reacts to the line before it; no speech longer than 3 sentences; smooth transitions.
+2. CONTINUOUS COMEDY: a laugh at least every 2 lines; no flat stretch.
+3. COUNTERS: clever counters and unexpected punchlines; nobody wins twice in a row, each main character wins at least once, and there is at least one counter-of-a-counter.
+4. TWISTS: at least THREE twists, each growing from a detail planted earlier (for example a funny misunderstanding, a counter that flips who is winning, and a late surprise reversal), plus funny reactions; at least one twist flips who is on top. Fewer than three twists = not finished.
+5. SLANG AND VOICE: every character keeps his own slang and dialogue style and uses at least 2 of his own signature words or expressions; no two characters share a catchphrase; ONE region's dialect per character, used consistently, in correctly spelled Telugu (no garbled or misspelt words).
+6. TIMING: setup, build, punch word last; punch lines short (about 15 words or fewer); a short reaction after big punches.
+7. FRESH PUNCHLINES: a fresh, creative situation; at least 3 standalone, clip-worthy lines; the ending is the biggest laugh and calls back to something from the opening.
+8. NO FILLER: no forced jokes, no repeated dialogues or mechanisms. Delete test: if a line can be removed without losing a laugh or a story step, remove it.
+9. STRONG OPENING: the first 2 lines hook the viewer with a joke or a problem straight away.
+10. LENGTH: follow the chosen Length setting (within about 2 lines); never pad lines to reach it; in short scenes keep every twist and punch tight.
+11. CLEAN COMEDY: no sexual jokes, no humiliating ragging, no suicide or self-harm framing, no jokes that attack caste, religion or women.
+12. PASS MARK: score the scene on rules 1–11; any rule under 8 means rewrite the weak lines before showing it.
+ALSO: never copy or lightly reword gold lines or lines from old scenes, and never replay an old scene's sequence of beats. Use at most two gold techniques, in new wording and new situation details.`;
 function scenePrompt(r){
 return `You are a top Telugu comedy dialogue writer for a YouTube sketch channel.
 
@@ -2070,7 +2074,7 @@ ${JSON.stringify({title:sc.title,box1:sc.box1,scene:sc.scene,twists:sc.twists,tr
 ${window.CFL_CRAFT}
 
 ${starBlock()}${copyBlock(sc)}HOW TO POLISH:
-- First score the draft 1–10 on each check: opening, flow, voices, counters, punches, twists (at least three, each planted earlier), pacing, no filler, ending, originality, dialect (one region used consistently; each character keeps his own slang), spelling (correct Telugu, no garbled or misspelt words). Every check under 8 must be fixed. Every line listed as too close to gold lines or old scenes must be rewritten completely.
+- First score the draft 1–10 on each check: opening (hook in the first 2 lines), flow (each line reacts to the last), voices (2+ signature words each, no shared catchphrases), counters (nobody wins twice in a row), punches (a laugh every 2 lines, 3+ clip-worthy lines, punch word last), twists (at least three, each planted earlier, one flips who is on top), pacing (short punch lines, follows the Length setting, no padding), no filler (delete test), ending (biggest laugh, callback to the opening), originality, dialect (one region used consistently; each character keeps his own slang), spelling (correct Telugu, no garbled or misspelt words). Also check clean comedy (no sexual jokes, humiliating ragging or suicide framing) and fix any slip. Every check under 8 must be fixed. Every line listed as too close to gold lines or old scenes must be rewritten completely.
 - Rewrite every line that is ordinary, predictable, disconnected from the line before, explains a joke, repeats a mechanism or sounds like another character. Strengthen setups so the punches hit harder. Make the final line the biggest laugh.
 - Keep the story idea, the cast, the speaker names, the language and dialect, and about the same number of lines (${sc.scene.length}, ±2).
 - Keep the formula techniques where they still work; you may swap one for a better fit.
