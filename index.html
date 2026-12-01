@@ -86,6 +86,7 @@ textarea{resize:vertical;min-height:110px}
 .lnact{display:flex;gap:2px;align-items:flex-start}
 @media(max-width:600px){.dlg p{grid-template-columns:2.2em minmax(0,1fr)}.dlg p .lnact{grid-column:2;justify-content:flex-end;margin-top:-6px}.dlg p .lnact button{margin-top:0;min-height:36px}}
 .endopt{border-top:1.5px solid var(--line);padding-top:10px;margin-top:10px}.endopt .dlg p{grid-template-columns:2.2em minmax(0,1fr)}
+.dlg p>span:first-child{position:relative}.lm{display:block;width:1.8em;height:5px;margin-top:4px;border-radius:3px;background:linear-gradient(90deg,var(--ink) var(--lm),color-mix(in srgb,var(--ink) 12%,transparent) var(--lm));opacity:.55}.lm.lmhi{opacity:.9}.lm.lmlow{background:linear-gradient(90deg,#d64545 var(--lm),color-mix(in srgb,#d64545 25%,transparent) var(--lm));opacity:1;height:7px;cursor:pointer}.lm.lmunk{background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--ink) 25%,transparent) 0 3px,transparent 3px 6px)}.lmflat{color:#c43c3c;font-weight:600}.lm[data-lmfix]:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 .fixb{border:0;background:none;color:var(--mute);font-size:20px;line-height:1;min-width:40px;min-height:40px;margin-top:-8px;cursor:pointer;border-radius:10px}.fixb:hover{color:var(--red)}.fixb:focus-visible{outline:2px solid var(--red)}
 .fixrow{display:grid;gap:8px;margin:-4px 0 14px 2.2em}.fixopt{text-align:left;font:inherit;font-size:16px;color:inherit;background:transparent;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;min-height:44px}.fixopt:hover,.fixopt:focus-visible{border-color:var(--red);outline:none}
 .dis{border:0;background:none;font-size:18px;line-height:1;min-width:40px;min-height:40px;margin-top:-8px;cursor:pointer;border-radius:10px;filter:grayscale(1);opacity:.45}.dis[aria-pressed=true]{filter:none;opacity:1}.dis:focus-visible{outline:2px solid var(--red)}
@@ -1645,8 +1646,10 @@ ALSO (unchanged standing rules):
 - LENGTH: expand the idea into a complete, long scene that fills the requested length; keep the energy up all the way.
 
 
+LAUGH MAP: "laughs" has exactly one number per scene line, in order — how big a laugh that line gets, 0 (pure setup) to 10 (biggest laugh). Be honest; do not give everything 7.
+
 Return ONLY valid JSON, no markdown fences:
-{"scan":{"checked":${SF().length},"shortlist":[{"id":"F..","who":"character","why":"one-line reason it fits this idea","lines":[0],"how":"ఉంచింది: … | మార్చింది: … | ఎందుకు నవ్వొస్తుంది: …"}]},"title":"short Telugu or English title","box1":"ONE English sentence explaining the situation, the central idea and the type of comedy","formulas":["F.."],"newTech":[{"name":"short name of an invented technique","how":"one-line recipe"}],"trailer":[{"n":0,"why":"why this line is a trailer highlight"}],"twists":["one-line description of each twist"],"qc":{"scores":{"opening":0,"flow":0,"voices":0,"counters":0,"punches":0,"twists":0,"pacing":0,"no filler":0,"ending":0,"originality":0,"dialect":0,"spelling":0},"fixed":["what your quality check rewrote, one item each"]},"scene":[{"s":"speaker name in Telugu","l":"dialogue line in Telugu"}]}`;
+{"scan":{"checked":${SF().length},"shortlist":[{"id":"F..","who":"character","why":"one-line reason it fits this idea","lines":[0],"how":"ఉంచింది: … | మార్చింది: … | ఎందుకు నవ్వొస్తుంది: …"}]},"title":"short Telugu or English title","box1":"ONE English sentence explaining the situation, the central idea and the type of comedy","formulas":["F.."],"newTech":[{"name":"short name of an invented technique","how":"one-line recipe"}],"trailer":[{"n":0,"why":"why this line is a trailer highlight"}],"twists":["one-line description of each twist"],"laughs":[0],"qc":{"scores":{"opening":0,"flow":0,"voices":0,"counters":0,"punches":0,"twists":0,"pacing":0,"no filler":0,"ending":0,"originality":0,"dialect":0,"spelling":0},"fixed":["what your quality check rewrote, one item each"]},"scene":[{"s":"speaker name in Telugu","l":"dialogue line in Telugu"}]}`;
 }
 const LANG=()=>$("#alang")&&$("#alang").value==="te"?"Write ALL analysis text in natural Telugu script (formula IDs and short technical words may stay in English).":"Write the analysis in clear, simple English, quoting the Telugu words from the scene in Telugu script wherever you refer to a line, slang word or punchline.";
 function analysisPrompt(r,sc){
@@ -1709,7 +1712,7 @@ const hw=isU?howBox(x,f,ln,sc):"";
 return `<div class="beat"><div class="bt"><b>${esc(x.id||"")}${f?" · "+esc(f[1]):""}</b></div><div class="tags">${f?`<span class="tg">Batch ${esc(String(f[9]).replace(/^B/,""))}</span>`:""}${x.who?`<span class="tg">Character: ${esc(x.who)}</span>`:""}<span class="tg ${isU?"u":"nu"}">${isU?"✓ Used in this scene"+(ln.length?" · line "+ln.join(", "):""):"Not used"}</span></div>${x.why?`<p class="row why"><b>Why it fits:</b> ${esc(x.why)}</p>`:""}${old}${smp}${nw}${hw}</div>`};
 const u=sl.filter(x=>(x.lines||[]).some(n=>+n>0)||usedIds.includes(x.id)),r=sl.filter(x=>!u.includes(x));
 return `<details class="box"><summary>Library scan · ${esc(String(sc.scan.checked||F.length))} of ${sc.scanTotal||F.length} formulas checked${sc.skip12?" (Batch 1–2 off)":""} · ${sl.length} shortlisted · ${u.length} used — tap to see old vs new lines</summary><div>${u.length?`<h3>Used in this scene: old line → new line</h3>${u.map(item).join("")}`:""}${r.length?`<h3>Shortlisted but not used</h3>${r.map(item).join("")}`:""}</div></details><div class="pdfbar"><button class="btn" type="button" data-scenepdf="1">Download this scene · Old → New PDF</button><p class="row pdfmsg" role="status"></p></div>`}
-function dlg(sc){const cb=!!sc.combo;return sc.scene.map((x,i)=>`<p><span>${i+1}</span><span style="text-align:left;color:inherit;font-size:inherit;padding:0"><b>${esc(x.s)}:</b> ${esc(x.l)}${cb&&x.f!==undefined?` <span class="ftag${+x.f?"":" fnew"}">${+x.f?"Scene "+(+x.f):"new link"}</span>`:""}</span><span class="lnact"><button type="button" class="star" data-star="${i}" data-sp="${esc(x.s)}" data-ln="${esc(x.l)}" aria-pressed="${isStar(x.l)}" aria-label="Star line ${i+1}" title="${isStar(x.l)?"Starred — tap to remove":"Star this line"}">${isStar(x.l)?"★":"☆"}</button><button type="button" class="dis" data-dis="${i}" data-sp="${esc(x.s)}" data-ln="${esc(x.l)}" aria-pressed="${!!disOf(x.l)}" aria-label="Dislike line ${i+1}" title="${disOf(x.l)?"Disliked — tap to undo":"Dislike this line"}">👎</button><button type="button" class="fixb" data-fix="${i}" aria-label="Fix line ${i+1}" title="Write 3 better versions of this line">✎</button></span></p>`).join("")}
+function dlg(sc){const cb=!!sc.combo;return sc.scene.map((x,i)=>`<p><span>${i+1}${lmBar(sc,i)}</span><span style="text-align:left;color:inherit;font-size:inherit;padding:0"><b>${esc(x.s)}:</b> ${esc(x.l)}${cb&&x.f!==undefined?` <span class="ftag${+x.f?"":" fnew"}">${+x.f?"Scene "+(+x.f):"new link"}</span>`:""}</span><span class="lnact"><button type="button" class="star" data-star="${i}" data-sp="${esc(x.s)}" data-ln="${esc(x.l)}" aria-pressed="${isStar(x.l)}" aria-label="Star line ${i+1}" title="${isStar(x.l)?"Starred — tap to remove":"Star this line"}">${isStar(x.l)?"★":"☆"}</button><button type="button" class="dis" data-dis="${i}" data-sp="${esc(x.s)}" data-ln="${esc(x.l)}" aria-pressed="${!!disOf(x.l)}" aria-label="Dislike line ${i+1}" title="${disOf(x.l)?"Disliked — tap to undo":"Dislike this line"}">👎</button><button type="button" class="fixb" data-fix="${i}" aria-label="Fix line ${i+1}" title="Write 3 better versions of this line">✎</button></span></p>`).join("")}
 function contBox(item){const c=item.s&&item.s.continuity;if(!c&&!(item.r&&item.r.prev))return "";const C=c||{};
 return `<details class="box" open><summary><b>Story continuity</b> · continues your previous scenes</summary><div>${C.storySoFar?`<p><b>Story so far:</b> ${esc(C.storySoFar)}</p>`:""}${C.pickUp?`<p><b>Picks up from:</b> ${esc(C.pickUp)}</p>`:""}${(C.callbacks||[]).length?`<p><b>Callbacks:</b></p><ul>${C.callbacks.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}${C.characters?`<p><b>Characters kept consistent:</b> ${esc(C.characters)}</p>`:""}${C.nextHook?`<p><b>Sets up next:</b> ${esc(C.nextHook)}</p>`:""}</div></details>`}
 function transformBox(item){const T=item.s&&item.s.transform,R=item.r&&item.r.transform;if(!T)return "";const j=a=>(a||[]).join(", ");
@@ -1757,14 +1760,14 @@ row._opts=opts;row._n=n;row._item=item}
 catch(e){row.innerHTML=`<span class="row">${e&&e.code==="cancelled"?"Stopped.":"Couldn't fix this line: "+esc(e&&e.message?e.message:"unknown error")+". Tap ✎ to try again."}</span>`}
 finally{fixing=false}}
 function useFix(row,i){const item=row._item,n=row._n,o=row._opts&&row._opts[i];if(!item||!o||!item.s.scene[n])return;
-const old=item.s.scene[n].l;item.s.scene[n].l=o.l;(item.s.edits=item.s.edits||[]).push({n:n+1,old,new:o.l,t:Date.now()});
+const old=item.s.scene[n].l,oldLm=lmOk(item.s)?item.s.laughs[n]:undefined;item.s.scene[n].l=o.l;if(lmOk(item.s))item.s.laughs[n]=null;(item.s.edits=item.s.edits||[]).push({n:n+1,old,new:o.l,t:Date.now()});
 saveHist();renderScene(item);drawHist();
 const st=$("#status");if(st){st.innerHTML=`Line ${n+1} replaced. <button type="button" class="btn ghost" data-fixundo="${n}">Undo</button>`}
-window._fixUndo={item,n,old}}
+window._fixUndo={item,n,old,oldLm}}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-fix]");if(b){e.preventDefault();openFix(b);return}
 const u=e.target.closest("[data-fixuse]");if(u){useFix(u.closest(".fixrow"),+u.dataset.fixuse);return}
 if(e.target.closest("[data-fixcancel]")){closeFix();return}
-const z=e.target.closest("[data-fixundo]");if(z){const U=window._fixUndo;if(U&&U.item.s.scene[U.n]){U.item.s.scene[U.n].l=U.old;if(U.item.s.edits)U.item.s.edits.pop();saveHist();renderScene(U.item);drawHist();const st=$("#status");if(st)st.textContent=`Line ${U.n+1} is back to the original.`;window._fixUndo=null}}});
+const z=e.target.closest("[data-fixundo]");if(z){const U=window._fixUndo;if(U&&U.item.s.scene[U.n]){U.item.s.scene[U.n].l=U.old;if(U.oldLm!==undefined&&lmOk(U.item.s))U.item.s.laughs[U.n]=U.oldLm;if(U.item.s.edits)U.item.s.edits.pop();saveHist();renderScene(U.item);drawHist();const st=$("#status");if(st)st.textContent=`Line ${U.n+1} is back to the original.`;window._fixUndo=null}}});
 const endFrom=n=>Math.max(1,n-Math.min(4,Math.max(2,Math.round(n*.25))));
 function endPrompt(item){const sc=item.s,N=sc.scene.length,k=endFrom(N);const sp=[...new Set(sc.scene.map(x=>x.s))];
 return `You are writing ALTERNATIVE ENDINGS for a Telugu comedy scene for the user's YouTube channel.
@@ -1802,19 +1805,42 @@ box._ends=ends;box._k=k;box._item=item}
 catch(e){box.innerHTML=`<p class="row">${e&&e.code==="cancelled"?"Stopped.":"Couldn't write new endings: "+esc(e&&e.message?e.message:"unknown error")+". Tap the button to try again."}</p>`}
 finally{fixing=false;delete box.dataset.busy}}
 function useEnding(box,i){const item=box._item,k=box._k,e=box._ends&&box._ends[i];if(!item||!e)return;
-const old=item.s.scene.slice(k);item.s.scene=item.s.scene.slice(0,k).concat(e.lines.map(x=>({s:x.s,l:x.l})));(item.s.edits=item.s.edits||[]).push({ending:true,from:k+1,old,new:e.lines,t:Date.now()});
-saveHist();renderScene(item);drawHist();const st=$("#status");if(st)st.innerHTML=`New ending in place (lines ${k+1}–${item.s.scene.length}). <button type="button" class="btn ghost" data-endundo="1">Undo</button>`;window._endUndo={item,k,old}}
+const old=item.s.scene.slice(k),oldLm=lmOk(item.s)?item.s.laughs.slice():null;if(oldLm)item.s.laughs=oldLm.slice(0,k).concat(e.lines.map(()=>null));item.s.scene=item.s.scene.slice(0,k).concat(e.lines.map(x=>({s:x.s,l:x.l})));(item.s.edits=item.s.edits||[]).push({ending:true,from:k+1,old,new:e.lines,t:Date.now()});
+saveHist();renderScene(item);drawHist();const st=$("#status");if(st)st.innerHTML=`New ending in place (lines ${k+1}–${item.s.scene.length}). <button type="button" class="btn ghost" data-endundo="1">Undo</button>`;window._endUndo={item,k,old,oldLm}}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-endings]");if(b){e.preventDefault();openEndings(b);return}
 const u=e.target.closest("[data-enduse]");if(u){useEnding(u.closest("#endBox"),+u.dataset.enduse);return}
 if(e.target.closest("[data-endkeep]")){const x=document.getElementById("endBox");if(x)x.remove();return}
-if(e.target.closest("[data-endundo]")){const U=window._endUndo;if(U){U.item.s.scene=U.item.s.scene.slice(0,U.k).concat(U.old);if(U.item.s.edits)U.item.s.edits.pop();saveHist();renderScene(U.item);drawHist();const st=$("#status");if(st)st.textContent="The original ending is back.";window._endUndo=null}}});
+if(e.target.closest("[data-endundo]")){const U=window._endUndo;if(U){U.item.s.scene=U.item.s.scene.slice(0,U.k).concat(U.old);if(U.oldLm)U.item.s.laughs=U.oldLm;else delete U.item.s.laughs;if(U.item.s.edits)U.item.s.edits.pop();saveHist();renderScene(U.item);drawHist();const st=$("#status");if(st)st.textContent="The original ending is back.";window._endUndo=null}}});
+const lmOk=sc=>Array.isArray(sc&&sc.laughs)&&sc.laughs.length===(sc.scene||[]).length;
+function lmNorm(sc){if(!sc)return;if(Array.isArray(sc.laughs)&&sc.laughs.length===(sc.scene||[]).length)sc.laughs=sc.laughs.map(v=>v===null||v===undefined||v===""?null:Math.max(0,Math.min(10,Math.round(+v)||0)));else delete sc.laughs}
+function lmFlat(sc){const out=[];if(!lmOk(sc))return out;const L=sc.laughs;let i=0;while(i<L.length){if(L[i]!==null&&L[i]<=3){let j=i;while(j+1<L.length&&L[j+1]!==null&&L[j+1]<=3)j++;if(j>i)out.push([i,j]);i=j+1}else i++}return out}
+function lmSummary(sc){if(!lmOk(sc))return "";const v=sc.laughs.filter(x=>x!==null);if(!v.length)return "";const avg=(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1);const flat=lmFlat(sc);const unk=sc.laughs.filter(x=>x===null).length;
+return `<p class="row lmsum"><b>Laugh map:</b> average ${avg}/10 · biggest laugh line ${sc.laughs.indexOf(Math.max(...v))+1}${flat.length?` · <span class="lmflat">${flat.length} flat spot${flat.length===1?"":"s"} (${flat.map(([a,b])=>`lines ${a+1}–${b+1}`).join(", ")})</span> — tap a red bar to fix it`:" · no flat spots"}${unk?` · ${unk} changed line${unk===1?"":"s"} not scored yet <button type="button" class="btn ghost" data-lmrate="1">Update laugh map</button>`:""}</p>`}
+function lmBar(sc,i){if(!lmOk(sc))return "";const v=sc.laughs[i];const flat=lmFlat(sc).some(([a,b])=>i>=a&&i<=b);
+if(v===null)return `<i class="lm lmunk" title="Not scored yet"></i>`;
+return `<i class="lm${flat?" lmlow":v>=7?" lmhi":""}" style="--lm:${v*10}%" ${flat?`data-lmfix="${i}" role="button" tabindex="0" aria-label="Line ${i+1} is flat (${v}/10). Fix it"`:`aria-label="Laugh ${v} of 10"`} title="Laugh ${v}/10${flat?" — flat, tap to fix":""}"></i>`}
+function lmPrompt(item){const sc=item.s;return `Score how big a laugh each line of this Telugu comedy scene gets with a YouTube audience, from 0 (no laugh: pure setup or filler) to 10 (the biggest laugh). Setup lines can score low, but a good scene has a laugh at least every 2 lines. Be honest and strict; do not give everything 7.
+
+SCENE: ${sc.title||""}
+${sc.scene.map((y,i)=>`L${i+1}. ${y.s}: ${y.l}`).join("\n")}
+
+Return ONLY valid JSON, no fences: {"laughs":[${sc.scene.map(()=>"0").join(",")}]} — exactly ${sc.scene.length} numbers, one per line, in order.`}
+async function lmRate(btn){const item=window._rs;if(!item||!item.s||!Array.isArray(item.s.scene))return;const st=$("#status");
+if(!sample){if(st)st.textContent="The laugh map needs Claude, which isn't available in this view.";return}
+if(fixing||busy){if(st)st.textContent="Wait for the current scene or fix to finish, then try again.";return}
+fixing=true;btn.disabled=true;if(st)st.textContent="Scoring the laugh in every line…";
+try{const res=await ask(lmPrompt(item),{cache:false});const j=parse(res.text);item.s.laughs=j.laughs;lmNorm(item.s);if(!lmOk(item.s))throw new Error("the scores didn't match the lines");saveHist();renderScene(item);drawHist();if(st)st.textContent="Laugh map ready. Red bars are flat spots — tap one to fix it."}
+catch(e){if(st)st.textContent=`Couldn't score the laughs: ${e&&e.message?e.message:"unknown error"}. Try again.`;btn.disabled=false}finally{fixing=false}}
+document.addEventListener("click",e=>{const f=e.target.closest("[data-lmfix]");if(f){const p=f.closest("p");const b=p&&p.querySelector("[data-fix]");if(b)b.click();return}
+const r=e.target.closest("[data-lmrate]");if(r){lmRate(r)}});
+document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches&&e.target.matches("[data-lmfix]")){e.preventDefault();e.target.click()}});
 function renderScene(item){
 setTimeout(()=>{try{const sl=(item.s&&item.s.scan&&item.s.scan.shortlist)||[];if(!item._telTried&&sample&&sl.some(x=>x.how&&String(x.how).trim()&&!isTelHow(x.how))){item._telTried=1;const b=document.querySelector("[data-howall]");if(b)b.click()}}catch(e){}},50);
-window._rs=item;const {s:sc,a}=item;
+window._rs=item;lmNorm(item.s);const {s:sc,a}=item;
 let h=`<article class="scene">
 ${item.s&&item.s.replace?`<details class="box" open><summary><b>Character replacement</b> · ${esc(item.s.replace.desc||"")}</summary><div>${rpCmp(item.s.replace.orig||[],item.s.scene,new Set())}${(item.s.replace.changes||[]).map(c=>`<p><b>${esc(c.was||"")} → ${esc(c.char||"")}:</b> ${esc(c.how||"")}</p>`).join("")}</div></details>`:""}${contBox(item)}${transformBox(item)}${comboBox(sc)}${scanBox(sc)}
 <div class="box b1"><div class="lbl">BOX 1 · Scene description</div><p>${esc(sc.box1)}</p></div>
-<div class="box"><div class="lbl">BOX 2 · New scene — ${esc(sc.title)} · ${sc.scene.length} dialogues</div><div class="dlg">${dlg(sc)}</div>
+<div class="box"><div class="lbl">BOX 2 · New scene — ${esc(sc.title)} · ${sc.scene.length} dialogues</div>${lmSummary(sc)}<div class="dlg">${dlg(sc)}</div>
 ${(sc.trailer||[]).length?`<details class="box" open><summary><b>Trailer highlights</b> · ${sc.trailer.length} lines${(sc.twists||[]).length?` · ${sc.twists.length} twists`:""}</summary><div>${sc.trailer.map(t=>{const d=sc.scene[(+t.n||0)-1];return d?`<p><b>L${+t.n} ${esc(d.s)}:</b> ${esc(d.l)}<br><span class="row">${esc(t.why||"")}</span></p>`:""}).join("")}${(sc.twists||[]).length?`<p class="row"><b>Twists:</b> ${sc.twists.map(esc).join(" · ")}</p>`:""}</div></details>`:""}${sc.qc&&sc.qc.scores?`<details class="box"><summary><b>Quality check</b>${sc.polished?" · polished":""} · ${Object.entries(sc.qc.scores).map(([k,v])=>`${esc(k)} ${esc(String(v))}`).join(" · ")}</summary><div>${sc.qc.draft?`<p class="row"><b>Draft:</b> ${Object.entries(sc.qc.draft).map(([k,v])=>`${esc(k)} ${esc(String(v))}`).join(" · ")}</p>`:""}${(sc.qc.fixed||[]).length?`<ul>${sc.qc.fixed.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}</div></details>`:""}${copyBox(sc)}
 <div class="acts"><button class="btn ghost" data-cp="scene">Copy scene</button><button class="btn ghost" data-cp="all">Copy scene + analysis</button><button class="btn ghost" data-addc="1">Add to scene combo</button></div></div>
 <h2>Complete analysis (A–F)</h2>`;
@@ -1822,7 +1848,7 @@ if(!a){h+=`<div class="box" id="anaBox">${item.aerr?`<span class="err">${esc(ite
 else{
 const sec=(k,t,body)=>`<details><summary>${k}. ${t}</summary><div>${body}</div></details>`;
 if((a.B||[]).some(b=>b.lines||!b.title))h+=`<div class="box b1"><p>This analysis is in the old format, without the old line vs new line comparison.</p><div class="acts"><button class="btn" id="upAna">Redo analysis in new format</button></div></div>`;
-h+=sec("A","New scene",`<div class="dlg">${dlg(sc)}</div>`);
+h+=sec("A","New scene",`${lmSummary(sc)}<div class="dlg">${dlg(sc)}</div>`);
 h+=sec("B","Formula sources",(a.B||[]).map((b,bi)=>{
 if(b.lines)return `<div class="brow"><b>Lines ${esc(b.lines)}</b> · <span class="ids">${esc((b.ids||[]).join(", "))}</span><br>${esc(b.note)}</div>`;
 const olds=(b.old||(b.oldScene?[{scene:b.oldScene,line:b.oldLine}]:[])).map(o=>{const R=findRef(o.scene);const L=R&&R.l[(+o.line||1)-1];return R&&L?{R,k:+o.line,L}:null}).filter(Boolean);
@@ -1842,7 +1868,7 @@ const E=a.E||[];h+=sec("E","Originality analysis",(Array.isArray(E)?E:Object.val
 const P=a.F||{};const bar=(l,v)=>`<div class="fr"><span>${l}</span><b>${esc(v)}%</b></div><div class="bar"><i style="width:${Math.max(0,Math.min(100,+v||0))}%"></i></div>`;
 h+=sec("F","Formula usage and similarity",bar("Previously collected techniques used",P.collected)+bar("Newly developed techniques",P.newTech)+bar("Similarity in dialogue structure",P.structure)+bar("Original dialogue content",P.original)+((sc.newTech||[]).length?`<p class="para"><b>Newly developed techniques in this scene:</b></p><ul>${sc.newTech.map(t=>`<li><b>${esc(t.name)}</b> — ${esc(t.how)}</li>`).join("")}</ul>`:"")+(sc.mix?`<p class="row">Target mix: ${sc.mix}% library · ${100-sc.mix}% new.</p>`:"")+`<p class="para">${esc(P.notes)}</p><p class="row">Creative estimates for learning only. Not a legal copyright assessment.</p>`);
 }
-h+=`<div class="acts endbar"><button class="btn" data-cp="dlg">Copy scene</button>${(sc.scene||[]).length>=4?`<button class="btn ghost" data-endings="1">🎬 3 other endings</button>`:""}<button class="btn ghost" data-addc="1">Add to scene combo</button><button class="btn ghost" data-addprev="1">Add to previous scenes</button><span class="row" data-addmsg></span></div></article>`;$("#out").innerHTML=h;
+h+=`<div class="acts endbar"><button class="btn" data-cp="dlg">Copy scene</button>${(sc.scene||[]).length>=4?`<button class="btn ghost" data-endings="1">🎬 3 other endings</button>`:""}${lmOk(sc)?"":`<button class="btn ghost" data-lmrate="1">📊 Laugh map</button>`}<button class="btn ghost" data-addc="1">Add to scene combo</button><button class="btn ghost" data-addprev="1">Add to previous scenes</button><span class="row" data-addmsg></span></div></article>`;$("#out").innerHTML=h;
 const ra=$("#reAna");if(ra)ra.addEventListener("click",()=>runAnalysis(item));
 const ua=$("#upAna");if(ua)ua.addEventListener("click",()=>{if(!sample){ua.textContent="Not available in this view";return}item.a=null;runAnalysis(item)});
 }
@@ -2206,7 +2232,7 @@ ${starBlock()}${disBlock()}${copyBlock(sc)}HOW TO POLISH:
 - Keep the formula techniques where they still work; you may swap one for a better fit.
 
 Return ONLY valid JSON, no fences:
-{"title":"…","box1":"…","scene":[{"s":"speaker","l":"line"}],"twists":["…"],"trailer":[{"n":0,"why":"…"}],"qc":{"scores":{"opening":0,"flow":0,"voices":0,"counters":0,"punches":0,"twists":0,"pacing":0,"no filler":0,"ending":0,"originality":0,"dialect":0,"spelling":0},"draft":{"opening":0,"flow":0,"voices":0,"counters":0,"punches":0,"twists":0,"pacing":0,"no filler":0,"ending":0,"originality":0,"dialect":0,"spelling":0},"fixed":["one item per real improvement, e.g. 'L7: counter now turns his own boast against him'"]}}
+{"title":"…","box1":"…","scene":[{"s":"speaker","l":"line"}],"twists":["…"],"trailer":[{"n":0,"why":"…"}],"laughs":[0],"qc":{"scores":{"opening":0,"flow":0,"voices":0,"counters":0,"punches":0,"twists":0,"pacing":0,"no filler":0,"ending":0,"originality":0,"dialect":0,"spelling":0},"draft":{"opening":0,"flow":0,"voices":0,"counters":0,"punches":0,"twists":0,"pacing":0,"no filler":0,"ending":0,"originality":0,"dialect":0,"spelling":0},"fixed":["one item per real improvement, e.g. 'L7: counter now turns his own boast against him'"]}}
 "scores" = the polished scene, "draft" = the draft you received.`}
 async function genScene(r){
 if(busy)return;
@@ -2224,7 +2250,7 @@ if(round===2&&!(sc.copy&&sc.copy.length)&&!weak.length)break;
 sc._copy=sc.copy||[];
 try{startTimer(()=>$("#status"),round===1?`Polishing the scene: checking flow, punches, twists, dialect and the ending${sc._copy.length?`, rewriting ${sc._copy.length} line(s) too close to old lines`:""}`:`Second polish: fixing ${[sc._copy.length?`${sc._copy.length} copied line(s)`:"",weak.length?`low scores (${weak.map(x=>x[0]).join(", ")})`:""].filter(Boolean).join(" and ")}`);
 const res2=await ask(refinePrompt(r,sc),{cache:false,onText:({text})=>{stopTimer();$("#status").textContent=`${round===1?"Polishing":"Second polish"}… ${text.length} characters`}});stopTimer();
-if(!res2.truncated){const p=parse(res2.text);if(p&&Array.isArray(p.scene)&&p.scene.length>=Math.max(4,sc.scene.length*.6)){const draftLen=sc.scene.length;if(round===1)firstDraft=p.qc&&p.qc.draft;const prevFixed=(sc.qc&&sc.qc.fixed)||[];Object.assign(sc,{title:p.title||sc.title,box1:p.box1||sc.box1,scene:p.scene,twists:p.twists||sc.twists,trailer:p.trailer||sc.trailer,qc:p.qc||sc.qc,polished:true,rounds:round});
+if(!res2.truncated){const p=parse(res2.text);if(p&&Array.isArray(p.scene)&&p.scene.length>=Math.max(4,sc.scene.length*.6)){const draftLen=sc.scene.length;if(round===1)firstDraft=p.qc&&p.qc.draft;const prevFixed=(sc.qc&&sc.qc.fixed)||[];Object.assign(sc,{title:p.title||sc.title,box1:p.box1||sc.box1,scene:p.scene,twists:p.twists||sc.twists,trailer:p.trailer||sc.trailer,laughs:p.laughs,qc:p.qc||sc.qc,polished:true,rounds:round});
 if(sc.qc){if(firstDraft)sc.qc.draft=firstDraft;if(round===2)sc.qc.fixed=[...prevFixed,...(sc.qc.fixed||[])]}
 if(sc.scan&&Array.isArray(sc.scan.shortlist)&&sc.scene.length!==draftLen)sc.scan.shortlist.forEach(x=>{x.lines=(x.lines||[]).filter(n=>n<=sc.scene.length)})}}}catch(e){stopTimer();break}
 try{sc.copy=copyCheck(sc.scene)}catch(e){sc.copy=null}}delete sc._copy}
