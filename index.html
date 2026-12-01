@@ -85,6 +85,7 @@ textarea{resize:vertical;min-height:110px}
 .rel{border:1.5px solid var(--line);background:none;color:inherit;font:inherit;font-size:14px;border-radius:999px;padding:6px 12px;margin:3px 4px 0 0;min-height:36px;cursor:pointer;text-align:left}.rel:hover{border-color:var(--red)}.rel:focus-visible{outline:2px solid var(--red)}
 .lnact{display:flex;gap:2px;align-items:flex-start}
 @media(max-width:600px){.dlg p{grid-template-columns:2.2em minmax(0,1fr)}.dlg p .lnact{grid-column:2;justify-content:flex-end;margin-top:-6px}.dlg p .lnact button{margin-top:0;min-height:36px}}
+.endopt{border-top:1.5px solid var(--line);padding-top:10px;margin-top:10px}.endopt .dlg p{grid-template-columns:2.2em minmax(0,1fr)}
 .fixb{border:0;background:none;color:var(--mute);font-size:20px;line-height:1;min-width:40px;min-height:40px;margin-top:-8px;cursor:pointer;border-radius:10px}.fixb:hover{color:var(--red)}.fixb:focus-visible{outline:2px solid var(--red)}
 .fixrow{display:grid;gap:8px;margin:-4px 0 14px 2.2em}.fixopt{text-align:left;font:inherit;font-size:16px;color:inherit;background:transparent;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;min-height:44px}.fixopt:hover,.fixopt:focus-visible{border-color:var(--red);outline:none}
 .dis{border:0;background:none;font-size:18px;line-height:1;min-width:40px;min-height:40px;margin-top:-8px;cursor:pointer;border-radius:10px;filter:grayscale(1);opacity:.45}.dis[aria-pressed=true]{filter:none;opacity:1}.dis:focus-visible{outline:2px solid var(--red)}
@@ -1764,6 +1765,49 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-fix]");if(
 const u=e.target.closest("[data-fixuse]");if(u){useFix(u.closest(".fixrow"),+u.dataset.fixuse);return}
 if(e.target.closest("[data-fixcancel]")){closeFix();return}
 const z=e.target.closest("[data-fixundo]");if(z){const U=window._fixUndo;if(U&&U.item.s.scene[U.n]){U.item.s.scene[U.n].l=U.old;if(U.item.s.edits)U.item.s.edits.pop();saveHist();renderScene(U.item);drawHist();const st=$("#status");if(st)st.textContent=`Line ${U.n+1} is back to the original.`;window._fixUndo=null}}});
+const endFrom=n=>Math.max(1,n-Math.min(4,Math.max(2,Math.round(n*.25))));
+function endPrompt(item){const sc=item.s,N=sc.scene.length,k=endFrom(N);const sp=[...new Set(sc.scene.map(x=>x.s))];
+return `You are writing ALTERNATIVE ENDINGS for a Telugu comedy scene for the user's YouTube channel.
+
+SCENE: ${sc.title||""}
+SITUATION: ${sc.box1||item.idea||""}
+${item.r&&item.r.cast?`CAST:\n${item.r.cast}\n`:""}
+THE SCENE (numbered). Lines L1–L${k} stay exactly as they are; the current ending is L${k+1}–L${N}:
+${sc.scene.map((y,i)=>`L${i+1}${i===k?" ← CURRENT ENDING STARTS HERE":""}. ${y.s}: ${y.l}`).join("\n")}
+
+${window.CFL_CRAFT}
+
+${starBlock()}${disBlock()}TASK: write 3 DIFFERENT new endings to replace L${k+1}–L${N}. Each ending:
+- continues straight from L${k} with 2 to 5 lines, using only these speakers: ${sp.join(", ")}; every character keeps his own voice, slang and dialect;
+- has its own final twist, different from the current ending and from the other two endings (for example a reversal of who wins, an innocent truth that wrecks the plan, an outside character's surprise, a callback that turns an earlier promise against its speaker);
+- calls back to something planted in L1–L${k} (say which line);
+- ends on the biggest laugh of the whole scene, punch word last, short punch lines;
+- never copies or lightly rewords gold lines or lines from old scenes, and follows the user's clean-comedy rule.
+
+Return ONLY valid JSON, no fences:
+{"endings":[{"lines":[{"s":"speaker","l":"line in Telugu"}],"twist":"the final twist, a few English words","callback":"L3 — what is called back","why":"why this ending is funny, a few English words"}]}`}
+async function openEndings(btn){const item=window._rs;if(!item||!item.s||!Array.isArray(item.s.scene)||item.s.scene.length<4)return;
+let box=document.getElementById("endBox");if(box&&box.dataset.open==="1"&&!box.dataset.busy){box.remove();return}
+if(!box){box=document.createElement("div");box.id="endBox";box.className="box";const bar=btn.closest(".endbar");bar.parentNode.insertBefore(box,bar)}box.dataset.open="1";
+if(!sample){box.innerHTML=`<p class="row">New endings need Claude, which isn't available in this view.</p>`;return}
+if(fixing||busy){box.innerHTML=`<p class="row">Wait for the current scene or fix to finish, then try again.</p>`;return}
+const N=item.s.scene.length,k=endFrom(N);fixing=true;box.dataset.busy="1";box.innerHTML=`<p class="row" data-endst>Writing 3 new endings to replace lines ${k+1}–${N}…</p>`;box.scrollIntoView({block:"nearest"});
+try{const res=await ask(endPrompt(item),{cache:false,onText:({text})=>{const st=box.querySelector("[data-endst]");if(st)st.textContent=`Writing 3 new endings to replace lines ${k+1}–${N}… ${text.length} characters`}});
+const j=parse(res.text);const sp=new Set(item.s.scene.map(x=>x.s));
+const ends=(Array.isArray(j.endings)?j.endings:[]).map(e=>({lines:(Array.isArray(e&&e.lines)?e.lines:[]).map(x=>({s:String(x&&x.s||"").trim(),l:String(x&&x.l||"").trim()})).filter(x=>x.s&&x.l).slice(0,6),twist:String(e&&e.twist||"").trim(),callback:String(e&&e.callback||"").trim(),why:String(e&&e.why||"").trim()})).filter(e=>e.lines.length).slice(0,3);
+if(!ends.length)throw new Error("no endings came back");
+ends.forEach(e=>{try{e.copy=copyCheck(e.lines)}catch(_){e.copy=[]}e.newSp=e.lines.filter(x=>!sp.has(x.s)).map(x=>x.s)});
+box.innerHTML=`<h3>🎬 3 other endings</h3><p class="row">Each one replaces lines ${k+1}–${N}. Lines 1–${k} stay as they are.</p>${ends.map((e,i)=>`<div class="endopt"><p class="row"><b>Ending ${i+1}</b>${e.twist?` · twist: ${esc(e.twist)}`:""}${e.callback?` · callback: ${esc(e.callback)}`:""}</p><div class="dlg">${e.lines.map((x,m)=>`<p><span>${k+m+1}</span><span style="text-align:left;color:inherit;font-size:inherit;padding:0"><b>${esc(x.s)}:</b> ${esc(x.l)}</span></p>`).join("")}</div>${e.why?`<p class="row">${esc(e.why)}</p>`:""}${e.copy.length?`<p class="row">⚠ ${e.copy.map(c=>`line ${k+c.n} is ${c.pct}% the same as ${esc(c.w)}`).join("; ")}</p>`:""}${e.newSp.length?`<p class="row">Note: adds ${esc([...new Set(e.newSp)].join(", "))}</p>`:""}<div class="acts"><button type="button" class="btn" data-enduse="${i}">Use this ending</button></div></div>`).join("")}<div class="acts"><button type="button" class="btn ghost" data-endkeep>Keep the current ending</button></div>`;
+box._ends=ends;box._k=k;box._item=item}
+catch(e){box.innerHTML=`<p class="row">${e&&e.code==="cancelled"?"Stopped.":"Couldn't write new endings: "+esc(e&&e.message?e.message:"unknown error")+". Tap the button to try again."}</p>`}
+finally{fixing=false;delete box.dataset.busy}}
+function useEnding(box,i){const item=box._item,k=box._k,e=box._ends&&box._ends[i];if(!item||!e)return;
+const old=item.s.scene.slice(k);item.s.scene=item.s.scene.slice(0,k).concat(e.lines.map(x=>({s:x.s,l:x.l})));(item.s.edits=item.s.edits||[]).push({ending:true,from:k+1,old,new:e.lines,t:Date.now()});
+saveHist();renderScene(item);drawHist();const st=$("#status");if(st)st.innerHTML=`New ending in place (lines ${k+1}–${item.s.scene.length}). <button type="button" class="btn ghost" data-endundo="1">Undo</button>`;window._endUndo={item,k,old}}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-endings]");if(b){e.preventDefault();openEndings(b);return}
+const u=e.target.closest("[data-enduse]");if(u){useEnding(u.closest("#endBox"),+u.dataset.enduse);return}
+if(e.target.closest("[data-endkeep]")){const x=document.getElementById("endBox");if(x)x.remove();return}
+if(e.target.closest("[data-endundo]")){const U=window._endUndo;if(U){U.item.s.scene=U.item.s.scene.slice(0,U.k).concat(U.old);if(U.item.s.edits)U.item.s.edits.pop();saveHist();renderScene(U.item);drawHist();const st=$("#status");if(st)st.textContent="The original ending is back.";window._endUndo=null}}});
 function renderScene(item){
 setTimeout(()=>{try{const sl=(item.s&&item.s.scan&&item.s.scan.shortlist)||[];if(!item._telTried&&sample&&sl.some(x=>x.how&&String(x.how).trim()&&!isTelHow(x.how))){item._telTried=1;const b=document.querySelector("[data-howall]");if(b)b.click()}}catch(e){}},50);
 window._rs=item;const {s:sc,a}=item;
@@ -1798,7 +1842,7 @@ const E=a.E||[];h+=sec("E","Originality analysis",(Array.isArray(E)?E:Object.val
 const P=a.F||{};const bar=(l,v)=>`<div class="fr"><span>${l}</span><b>${esc(v)}%</b></div><div class="bar"><i style="width:${Math.max(0,Math.min(100,+v||0))}%"></i></div>`;
 h+=sec("F","Formula usage and similarity",bar("Previously collected techniques used",P.collected)+bar("Newly developed techniques",P.newTech)+bar("Similarity in dialogue structure",P.structure)+bar("Original dialogue content",P.original)+((sc.newTech||[]).length?`<p class="para"><b>Newly developed techniques in this scene:</b></p><ul>${sc.newTech.map(t=>`<li><b>${esc(t.name)}</b> — ${esc(t.how)}</li>`).join("")}</ul>`:"")+(sc.mix?`<p class="row">Target mix: ${sc.mix}% library · ${100-sc.mix}% new.</p>`:"")+`<p class="para">${esc(P.notes)}</p><p class="row">Creative estimates for learning only. Not a legal copyright assessment.</p>`);
 }
-h+=`<div class="acts endbar"><button class="btn" data-cp="dlg">Copy scene</button><button class="btn ghost" data-addc="1">Add to scene combo</button><button class="btn ghost" data-addprev="1">Add to previous scenes</button><span class="row" data-addmsg></span></div></article>`;$("#out").innerHTML=h;
+h+=`<div class="acts endbar"><button class="btn" data-cp="dlg">Copy scene</button>${(sc.scene||[]).length>=4?`<button class="btn ghost" data-endings="1">🎬 3 other endings</button>`:""}<button class="btn ghost" data-addc="1">Add to scene combo</button><button class="btn ghost" data-addprev="1">Add to previous scenes</button><span class="row" data-addmsg></span></div></article>`;$("#out").innerHTML=h;
 const ra=$("#reAna");if(ra)ra.addEventListener("click",()=>runAnalysis(item));
 const ua=$("#upAna");if(ua)ua.addEventListener("click",()=>{if(!sample){ua.textContent="Not available in this view";return}item.a=null;runAnalysis(item)});
 }
